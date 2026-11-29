@@ -27,6 +27,7 @@ ______________________________________________________________________
 - [Screenshots](#screenshots)
   - [ESI Status Page](#esi-status-page)
   - [Dashboard Widget](#dashboard-widget)
+- [Requirements](#requirements)
 - [Installation](#installation)
   - [Bare Metal Installation](#bare-metal-installation)
     - [Step 1: Install the App](#step-1-install-the-app)
@@ -73,6 +74,23 @@ This is how the dashboard widget looks like.
 It shows the current status of ESI for administrative users.
 
 ![AA ESI Status Dashboard Widget](https://raw.githubusercontent.com/ppfeufer/aa-esi-status/master/docs/images/dashboard-widget.jpg "AA ESI Status Dashboard Widget")
+
+<!-- requirements:generated:start -->
+
+## Requirements<a name="requirements"></a>
+
+> [!NOTE]
+>
+> All requirements except Python are installed or updated automatically if needed.
+>
+> If the required Alliance Auth version is higher than your installed version, update Alliance Auth manually first to prevent issues.
+
+| Requirement                                             | Version constraint |
+| ------------------------------------------------------- | ------------------ |
+| Python                                                  | `>=3.11,<3.15`     |
+| [Alliance Auth](https://pypi.org/project/allianceauth/) | `>=5.2,<6`         |
+
+<!-- requirements:generated:end -->
 
 ## Installation<a name="installation"></a>
 
