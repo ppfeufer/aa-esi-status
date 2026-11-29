@@ -46,6 +46,8 @@ ______________________________________________________________________
   - [Common Steps](#common-steps-1)
 - [Settings](#settings)
 - [Changelog](#changelog)
+  - [4.3.1 - 2026-11-19](#431---2026-11-19)
+    - [Fixed](#fixed)
 - [Translation Status](#translation-status)
 - [Contributing](#contributing)
 
@@ -283,9 +285,21 @@ You can add them to your `local.py` file to override the default values.
 >
 > Lower this value if you experience performance issues when loading the ESI status page.
 
+<!-- changelog:generated:start -->
+
 ## Changelog<a name="changelog"></a>
 
-See [CHANGELOG.md](https://github.com/ppfeufer/aa-esi-status/blob/main/CHANGELOG.md)
+### [4.3.1](https://github.com/ppfeufer/aa-esi-status/compare/v4.3.0...v4.3.1) - 2026-11-19<a name="431---2026-11-19"></a>
+
+#### Fixed<a name="fixed"></a>
+
+- Routes/Endpoints that have been deprecated or removed for the current ESI
+  compatibility date will no longer be counted or displayed in the ESI status details
+  view
+
+See the [full changelog](https://github.com/ppfeufer/aa-esi-status/blob/master/CHANGELOG.md).
+
+<!-- changelog:generated:end -->
 
 ## Translation Status<a name="translation-status"></a>
 
