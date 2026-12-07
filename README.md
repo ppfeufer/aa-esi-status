@@ -46,8 +46,8 @@ ______________________________________________________________________
   - [Common Steps](#common-steps-1)
 - [Settings](#settings)
 - [Changelog](#changelog)
-  - [4.3.1 - 2026-11-19](#431---2026-11-19)
-    - [Fixed](#fixed)
+  - [4.4.0 - 2026-12-07](#440---2026-12-07)
+    - [Removed](#removed)
 - [Translation Status](#translation-status)
 - [Contributing](#contributing)
 
@@ -89,7 +89,7 @@ It shows the current status of ESI for administrative users.
 
 | Requirement                                             | Version constraint |
 | ------------------------------------------------------- | ------------------ |
-| Python                                                  | `>=3.11,<3.15`     |
+| Python                                                  | `>=3.12,<3.15`     |
 | [Alliance Auth](https://pypi.org/project/allianceauth/) | `>=5.2,<6`         |
 
 <!-- requirements:generated:end -->
@@ -110,7 +110,7 @@ Make sure you're in the virtual environment (venv) of your Alliance Auth install
 Then install the latest version:
 
 ```shell
-pip install aa-esi-status==4.3.1
+pip install aa-esi-status==4.4.0
 ```
 
 #### Step 2: Update Your AA Settings<a name="step-2-update-your-aa-settings"></a>
@@ -153,7 +153,7 @@ Restart your supervisor services for AA.
 Add the app to your `conf/requirements.txt`:
 
 ```text
-aa-esi-status==4.3.1
+aa-esi-status==4.4.0
 ```
 
 #### Step 2: Update Your AA Settings<a name="step-2-update-your-aa-settings-1"></a>
@@ -232,7 +232,7 @@ Then run the following commands from your AA project directory (the one that
 contains `manage.py`).
 
 ```shell
-pip install aa-esi-status==4.3.1
+pip install aa-esi-status==4.4.0
 python manage.py collectstatic
 python manage.py migrate
 ```
@@ -245,7 +245,7 @@ To update your existing installation of AA ESI Status, all you need to do is to
 update the respective line in your `conf/requirements.txt` file to the latest version.
 
 ```text
-aa-esi-status==4.3.1
+aa-esi-status==4.4.0
 ```
 
 Now rebuild your containers:
@@ -289,13 +289,11 @@ You can add them to your `local.py` file to override the default values.
 
 ## Changelog<a name="changelog"></a>
 
-### [4.3.1](https://github.com/ppfeufer/aa-esi-status/compare/v4.3.0...v4.3.1) - 2026-11-19<a name="431---2026-11-19"></a>
+### [4.4.0](https://github.com/ppfeufer/aa-esi-status/compare/v4.3.1...v4.4.0) - 2026-12-07<a name="440---2026-12-07"></a>
 
-#### Fixed<a name="fixed"></a>
+#### Removed<a name="removed"></a>
 
-- Routes/Endpoints that have been deprecated or removed for the current ESI
-  compatibility date will no longer be counted or displayed in the ESI status details
-  view
+- Support for Python 3.11
 
 See the [full changelog](https://github.com/ppfeufer/aa-esi-status/blob/master/CHANGELOG.md).
 
