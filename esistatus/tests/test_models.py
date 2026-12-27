@@ -9,12 +9,14 @@ from unittest.mock import patch
 # Django
 from django.utils import timezone
 
+# Alliance Auth
+from allianceauth.utils.testing import NoSocketsTestCase
+
 # AA ESI Status
 from esistatus import models as esistatus_models
-from esistatus.tests import BaseTestCase
 
 
-class EsiStatusModelTestCase(BaseTestCase):
+class EsiStatusModelTestCase(NoSocketsTestCase):
     """
     Test cases for the EsiStatus model methods.
     """
@@ -55,7 +57,7 @@ class EsiStatusModelTestCase(BaseTestCase):
         self.assertEqual(latest["esi_name"], "new")
 
 
-class EsiStatusHistoryTestCase(BaseTestCase):
+class EsiStatusHistoryTestCase(NoSocketsTestCase):
     """
     Test cases for the get_history method of the EsiStatus model.
     """

@@ -5,12 +5,14 @@ Test the settings
 # Django
 from django.test import override_settings
 
+# Alliance Auth
+from allianceauth.utils.testing import NoSocketsTestCase
+
 # AA ESI Status
 from esistatus.app_settings import debug_enabled
-from esistatus.tests import BaseTestCase
 
 
-class TestSettings(BaseTestCase):
+class TestSettings(NoSocketsTestCase):
     """
     Test the settings
     """

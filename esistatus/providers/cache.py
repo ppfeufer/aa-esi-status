@@ -16,7 +16,7 @@ from allianceauth.services.hooks import get_extension_logger
 # AA ESI Status
 from esistatus.providers.applogger import AppLogger
 
-logger = AppLogger(my_logger=get_extension_logger(__name__))
+logger = AppLogger(my_logger=get_extension_logger(name=__name__))
 
 
 class Cache:
@@ -52,7 +52,7 @@ class Cache:
 
         cache_key = f"{self.redis_key_base}:{self.subkey}"
 
-        logger.debug(f"Generating cache key for: {cache_key}")
+        logger.debug("Generating cache key for: %s", cache_key)
 
         return cache_key
 
@@ -85,7 +85,7 @@ class Cache:
 
         cache_key = self._get_cache_key()
 
-        logger.debug(f"Setting cache for: {cache_key}")
+        logger.debug("Setting cache for: %s", cache_key)
 
         cache.set(
             key=cache_key,
@@ -103,6 +103,6 @@ class Cache:
 
         cache_key = self._get_cache_key()
 
-        logger.debug(f"Getting cache for: {cache_key}")
+        logger.debug("Getting cache for: %s", cache_key)
 
         return cache.get(key=cache_key, default=False)

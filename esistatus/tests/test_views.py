@@ -12,9 +12,11 @@ from django.http import HttpResponse
 from django.test import RequestFactory
 from django.utils import timezone
 
+# Alliance Auth
+from allianceauth.utils.testing import NoSocketsTestCase
+
 # AA ESI Status
 from esistatus import models as esistatus_models
-from esistatus.tests import BaseTestCase
 from esistatus.views import (
     _render_esi_status,
     ajax_dashboard_widget,
@@ -26,7 +28,7 @@ from esistatus.views import (
 MODULE: str = "esistatus.views"
 
 
-class TestDashboardWidget(BaseTestCase):
+class TestDashboardWidget(NoSocketsTestCase):
     """
     Test the dashboard widget
     """
@@ -65,7 +67,7 @@ class TestDashboardWidget(BaseTestCase):
         self.assertEqual(result, "")
 
 
-class TestAjaxEsiStatus(BaseTestCase):
+class TestAjaxEsiStatus(NoSocketsTestCase):
     """
     Test the AJAX ESI Status view
     """
@@ -111,7 +113,7 @@ class TestAjaxEsiStatus(BaseTestCase):
             self.assertEqual(response, mock_render_esi.return_value)
 
 
-class TestAjaxEsiStatusDasboardWidget(BaseTestCase):
+class TestAjaxEsiStatusDasboardWidget(NoSocketsTestCase):
     """
     Test the AJAX ESI Status view for the dashboard widget
     """
@@ -157,7 +159,7 @@ class TestAjaxEsiStatusDasboardWidget(BaseTestCase):
             self.assertEqual(response, mock_render_esi.return_value)
 
 
-class TestIndex(BaseTestCase):
+class TestIndex(NoSocketsTestCase):
     """
     Test the index view
     """
@@ -179,7 +181,7 @@ class TestIndex(BaseTestCase):
             )
 
 
-class TestHelperRenderEsiStatus(BaseTestCase):
+class TestHelperRenderEsiStatus(NoSocketsTestCase):
     """
     Test the _render_esi_status function
     """

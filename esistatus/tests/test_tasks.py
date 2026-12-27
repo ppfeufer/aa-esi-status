@@ -6,6 +6,9 @@ from unittest.mock import Mock, patch
 # Third Party
 import requests
 
+# Alliance Auth
+from allianceauth.utils.testing import NoSocketsTestCase
+
 # AA ESI Status
 from esistatus.tasks import (
     _append_value,
@@ -21,13 +24,12 @@ from esistatus.tasks import (
     retain_esi_status_history,
     update_esi_status,
 )
-from esistatus.tests import BaseTestCase
 
 TASK_MODULE = "esistatus.tasks"
 PROVIDERS_MODULE = "esistatus.providers"
 
 
-class TestHelperGetLatestCompatibilityDate(BaseTestCase):
+class TestHelperGetLatestCompatibilityDate(NoSocketsTestCase):
     """
     Test the _get_latest_compatibility_date function.
     """
@@ -210,7 +212,7 @@ class TestHelperGetLatestCompatibilityDate(BaseTestCase):
             self.assertIsNone(result)
 
 
-class TestHelperGetESIStatusJson(BaseTestCase):
+class TestHelperGetESIStatusJson(NoSocketsTestCase):
     """
     Test the _get_esi_status_json function.
     """
@@ -236,7 +238,8 @@ class TestHelperGetESIStatusJson(BaseTestCase):
 
             self.assertEqual(result, {"status": "ok"})
             mock_logger.assert_called_once_with(
-                "ESI status fetched successfully for for compatibility date: 2023-10-01."
+                "ESI status fetched successfully for compatibility date: %s.",
+                "2023-10-01",
             )
 
     def test_handles_request_exception_and_logs_error(self):
@@ -258,7 +261,8 @@ class TestHelperGetESIStatusJson(BaseTestCase):
 
             self.assertIsNone(result)
             mock_logger.assert_called_once_with(
-                "Unable to update ESI status. Error: Request failed"
+                "Unable to update ESI status. Error: %s",
+                "Request failed",
             )
 
     def test_handles_json_decode_error_and_logs_message(self):
@@ -288,7 +292,7 @@ class TestHelperGetESIStatusJson(BaseTestCase):
             )
 
 
-class TestHelperGetOpenAPISpecsJson(BaseTestCase):
+class TestHelperGetOpenAPISpecsJson(NoSocketsTestCase):
     """
     Test the _get_openapi_specs_json function.
     """
@@ -316,7 +320,8 @@ class TestHelperGetOpenAPISpecsJson(BaseTestCase):
 
             self.assertEqual(result, {"openapi": "3.0.0"})
             mock_logger.assert_called_once_with(
-                "ESI OpenAPI specs fetched successfully for compatibility date: 2023-10-01."
+                "ESI OpenAPI specs fetched successfully for compatibility date: %s.",
+                "2023-10-01",
             )
             mock_set_cache.assert_called_once_with(value={"openapi": "3.0.0"})
 
@@ -338,7 +343,8 @@ class TestHelperGetOpenAPISpecsJson(BaseTestCase):
 
             self.assertEqual(result, {"openapi": "3.0.0"})
             mock_logger.assert_called_once_with(
-                msg="Using cached ESI OpenAPI specs for compatibility date: 2023-10-01."
+                "Using cached ESI OpenAPI specs for compatibility date: %s.",
+                "2023-10-01",
             )
 
     def test_handles_request_exception_and_logs_error(self):
@@ -361,7 +367,8 @@ class TestHelperGetOpenAPISpecsJson(BaseTestCase):
 
             self.assertIsNone(result)
             mock_logger.assert_called_once_with(
-                "Unable to fetch ESI OpenAPI specs. Error: Request failed"
+                "Unable to fetch ESI OpenAPI specs. Error: %s",
+                "Request failed",
             )
 
     def test_handles_json_decode_error_and_logs_message(self):
@@ -391,7 +398,7 @@ class TestHelperGetOpenAPISpecsJson(BaseTestCase):
             )
 
 
-class TestHelperAddTagsToStatus(BaseTestCase):
+class TestHelperAddTagsToStatus(NoSocketsTestCase):
     """
     Test the _enrich_status_json function.
     """
@@ -504,7 +511,7 @@ class TestHelperAddTagsToStatus(BaseTestCase):
     #     self.assertEqual(result[0]["tags"], ["Deprecated"])
 
 
-class TestHelperAppendValue(BaseTestCase):
+class TestHelperAppendValue(NoSocketsTestCase):
     """
     Test the _append_value function
     """
@@ -575,7 +582,7 @@ class TestHelperAppendValue(BaseTestCase):
         self.assertEqual(dict_obj, {"key1": ["value1", "value2"]})
 
 
-class TestHelperEsiEndpointStatusFromJson(BaseTestCase):
+class TestHelperEsiEndpointStatusFromJson(NoSocketsTestCase):
     """
     Test the _esi_endpoint_status_from_json function
     """
@@ -766,7 +773,7 @@ class TestHelperEsiEndpointStatusFromJson(BaseTestCase):
         )
 
 
-class TestUpdateESIStatus(BaseTestCase):
+class TestUpdateESIStatus(NoSocketsTestCase):
     """
     Test the update_esi_status task.
     """
@@ -950,7 +957,7 @@ class TestUpdateESIStatus(BaseTestCase):
             mock_model.return_value.save.assert_called_once()
 
 
-class TestSaveEsiStatus(BaseTestCase):
+class TestSaveEsiStatus(NoSocketsTestCase):
     """
     Test the _save_esi_status function.
     """
@@ -1053,7 +1060,7 @@ class TestSaveEsiStatus(BaseTestCase):
         mock_retain.assert_not_called()
 
 
-class TestGetEsiNamesJson(BaseTestCase):
+class TestGetEsiNamesJson(NoSocketsTestCase):
     """
     Tests for _get_esi_names_json
     """
@@ -1150,7 +1157,7 @@ class TestGetEsiNamesJson(BaseTestCase):
             self.assertEqual(result, response_json)
 
 
-class TestGetEsiNameForCompatibilityDate(BaseTestCase):
+class TestGetEsiNameForCompatibilityDate(NoSocketsTestCase):
     """
     Tests for _get_esi_name_for_compatibility_date
     """
@@ -1287,7 +1294,7 @@ class TestGetEsiNameForCompatibilityDate(BaseTestCase):
             self.assertEqual(result, "Good Entry (ESI)")
 
 
-class TestRetainEsiStatusHistory(BaseTestCase):
+class TestRetainEsiStatusHistory(NoSocketsTestCase):
     """
     Tests for retain_esi_status_history
     """

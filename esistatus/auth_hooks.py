@@ -37,7 +37,7 @@ class AaEsiStatusMenuItem(MenuItemHook):  # pylint: disable=too-few-public-metho
         :rtype:
         """
 
-        return MenuItemHook.render(self, request)
+        return MenuItemHook.render(self, request=request)
 
 
 class AaEsiStatusDashboardHook(DashboardItemHook):

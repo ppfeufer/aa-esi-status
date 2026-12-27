@@ -5,13 +5,15 @@ Test for the providers module.
 # Standard Library
 import logging
 
+# Alliance Auth
+from allianceauth.utils.testing import NoSocketsTestCase
+
 # AA ESI Status
 from esistatus import __title__
 from esistatus.providers.applogger import AppLogger
-from esistatus.tests import BaseTestCase
 
 
-class TestAppLogger(BaseTestCase):
+class TestAppLogger(NoSocketsTestCase):
     """
     Test the AppLogger provider.
     """
@@ -24,13 +26,16 @@ class TestAppLogger(BaseTestCase):
         :rtype:
         """
 
-        logger = logging.getLogger("test_logger")
-        app_logger = AppLogger(logger)
+        logger = logging.getLogger(name="test_logger")
+        app_logger = AppLogger(my_logger=logger)
 
-        with self.assertLogs("test_logger", level="INFO") as log:
+        with self.assertLogs(logger="test_logger", level="INFO") as log:
             app_logger.info("This is a test message")
 
-        self.assertIn(f"[{__title__}] This is a test message", log.output[0])
+        self.assertIn(
+            member=f"[{__title__}] This is a test message",
+            container=log.output[0],
+        )
 
     def test_handles_empty_message(self):
         """
@@ -40,10 +45,10 @@ class TestAppLogger(BaseTestCase):
         :rtype:
         """
 
-        logger = logging.getLogger("test_logger")
-        app_logger = AppLogger(logger)
+        logger = logging.getLogger(name="test_logger")
+        app_logger = AppLogger(my_logger=logger)
 
-        with self.assertLogs("test_logger", level="INFO") as log:
+        with self.assertLogs(logger="test_logger", level="INFO") as log:
             app_logger.info("")
 
-        self.assertIn(f"[{__title__}] ", log.output[0])
+        self.assertIn(member=f"[{__title__}] ", container=log.output[0])
