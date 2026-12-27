@@ -11,15 +11,20 @@ from esistatus.tasks import (
     _append_value,
     _enrich_status_json,
     _esi_endpoint_status_from_json,
+    _get_esi_endpoint_status_defaults,
     _get_esi_name_for_compatibility_date,
     _get_esi_names_json,
     _get_esi_status_json,
     _get_latest_compatibility_date,
     _get_openapi_specs_json,
+    _save_esi_status,
     retain_esi_status_history,
     update_esi_status,
 )
 from esistatus.tests import BaseTestCase
+
+TASK_MODULE = "esistatus.tasks"
+PROVIDERS_MODULE = "esistatus.providers"
 
 
 class TestHelperGetLatestCompatibilityDate(BaseTestCase):
@@ -51,7 +56,7 @@ class TestHelperGetLatestCompatibilityDate(BaseTestCase):
         """
 
         with mock.patch(
-            "esistatus.providers.cache.Cache.get", return_value=self.latest_date
+            PROVIDERS_MODULE + ".cache.Cache.get", return_value=self.latest_date
         ) as mock_cache:
             result = _get_latest_compatibility_date()
 
@@ -70,11 +75,11 @@ class TestHelperGetLatestCompatibilityDate(BaseTestCase):
         mock_response.json.return_value = self.compatibility_date_json
 
         with (
-            mock.patch("esistatus.providers.cache.Cache.get", return_value=None),
+            mock.patch(PROVIDERS_MODULE + ".cache.Cache.get", return_value=None),
             mock.patch(
-                "esistatus.tasks.requests.get", return_value=mock_response
+                TASK_MODULE + ".requests.get", return_value=mock_response
             ) as mock_get,
-            mock.patch("esistatus.providers.cache.Cache.set") as mock_set_cache,
+            mock.patch(PROVIDERS_MODULE + ".cache.Cache.set") as mock_set_cache,
         ):
             result = _get_latest_compatibility_date()
 
@@ -96,9 +101,9 @@ class TestHelperGetLatestCompatibilityDate(BaseTestCase):
         }
 
         with (
-            mock.patch("esistatus.providers.cache.Cache.get", return_value=None),
-            mock.patch("esistatus.providers.cache.Cache.set") as mock_set_cache,
-            mock.patch("esistatus.tasks.requests.get", return_value=mock_response),
+            mock.patch(PROVIDERS_MODULE + ".cache.Cache.get", return_value=None),
+            mock.patch(PROVIDERS_MODULE + ".cache.Cache.set") as mock_set_cache,
+            mock.patch(TASK_MODULE + ".requests.get", return_value=mock_response),
         ):
             result = _get_latest_compatibility_date()
 
@@ -117,8 +122,8 @@ class TestHelperGetLatestCompatibilityDate(BaseTestCase):
         mock_response.json.return_value = {"compatibility_dates": ["invalid-date"]}
 
         with (
-            mock.patch("esistatus.providers.cache.Cache.get", return_value=None),
-            mock.patch("esistatus.tasks.requests.get", return_value=mock_response),
+            mock.patch(PROVIDERS_MODULE + ".cache.Cache.get", return_value=None),
+            mock.patch(TASK_MODULE + ".requests.get", return_value=mock_response),
         ):
             result = _get_latest_compatibility_date()
 
@@ -133,9 +138,9 @@ class TestHelperGetLatestCompatibilityDate(BaseTestCase):
         """
 
         with (
-            mock.patch("esistatus.providers.cache.Cache.get", return_value=None),
+            mock.patch(PROVIDERS_MODULE + ".cache.Cache.get", return_value=None),
             mock.patch(
-                "esistatus.tasks.requests.get",
+                TASK_MODULE + ".requests.get",
                 side_effect=requests.exceptions.RequestException,
             ),
         ):
@@ -157,9 +162,9 @@ class TestHelperGetLatestCompatibilityDate(BaseTestCase):
         }
 
         with (
-            mock.patch("esistatus.providers.cache.Cache.get", return_value=None),
-            mock.patch("esistatus.providers.cache.Cache.set") as mock_set_cache,
-            mock.patch("esistatus.tasks.requests.get", return_value=mock_response),
+            mock.patch(PROVIDERS_MODULE + ".cache.Cache.get", return_value=None),
+            mock.patch(PROVIDERS_MODULE + ".cache.Cache.set") as mock_set_cache,
+            mock.patch(TASK_MODULE + ".requests.get", return_value=mock_response),
         ):
             result = _get_latest_compatibility_date()
 
@@ -178,8 +183,8 @@ class TestHelperGetLatestCompatibilityDate(BaseTestCase):
         mock_response.json.return_value = {"compatibility_dates": []}
 
         with (
-            mock.patch("esistatus.providers.cache.Cache.get", return_value=None),
-            mock.patch("esistatus.tasks.requests.get", return_value=mock_response),
+            mock.patch(PROVIDERS_MODULE + ".cache.Cache.get", return_value=None),
+            mock.patch(TASK_MODULE + ".requests.get", return_value=mock_response),
         ):
             result = _get_latest_compatibility_date()
 
@@ -197,8 +202,8 @@ class TestHelperGetLatestCompatibilityDate(BaseTestCase):
         mock_response.json.side_effect = json.JSONDecodeError("Expecting value", "", 0)
 
         with (
-            mock.patch("esistatus.providers.cache.Cache.get", return_value=None),
-            mock.patch("esistatus.tasks.requests.get", return_value=mock_response),
+            mock.patch(PROVIDERS_MODULE + ".cache.Cache.get", return_value=None),
+            mock.patch(TASK_MODULE + ".requests.get", return_value=mock_response),
         ):
             result = _get_latest_compatibility_date()
 
@@ -219,8 +224,8 @@ class TestHelperGetESIStatusJson(BaseTestCase):
         """
 
         with (
-            patch("esistatus.tasks.requests.get") as mock_get,
-            patch("esistatus.tasks.logger.info") as mock_logger,
+            patch(TASK_MODULE + ".requests.get") as mock_get,
+            patch(TASK_MODULE + ".logger.info") as mock_logger,
         ):
             mock_response = Mock()
             mock_response.json.return_value = {"status": "ok"}
@@ -244,10 +249,10 @@ class TestHelperGetESIStatusJson(BaseTestCase):
 
         with (
             patch(
-                "esistatus.tasks.requests.get",
+                TASK_MODULE + ".requests.get",
                 side_effect=requests.exceptions.RequestException("Request failed"),
             ),
-            patch("esistatus.tasks.logger.error") as mock_logger,
+            patch(TASK_MODULE + ".logger.error") as mock_logger,
         ):
             result = _get_esi_status_json("2023-10-01")
 
@@ -265,8 +270,8 @@ class TestHelperGetESIStatusJson(BaseTestCase):
         """
 
         with (
-            patch("esistatus.tasks.requests.get") as mock_get,
-            patch("esistatus.tasks.logger.error") as mock_logger,
+            patch(TASK_MODULE + ".requests.get") as mock_get,
+            patch(TASK_MODULE + ".logger.error") as mock_logger,
         ):
             mock_response = Mock()
             mock_response.json.side_effect = json.JSONDecodeError(
@@ -297,10 +302,10 @@ class TestHelperGetOpenAPISpecsJson(BaseTestCase):
         """
 
         with (
-            patch("esistatus.providers.cache.Cache.get", return_value=None),
-            patch("esistatus.tasks.requests.get") as mock_get,
-            patch("esistatus.providers.cache.Cache.set") as mock_set_cache,
-            patch("esistatus.tasks.logger.info") as mock_logger,
+            patch(PROVIDERS_MODULE + ".cache.Cache.get", return_value=None),
+            patch(TASK_MODULE + ".requests.get") as mock_get,
+            patch(PROVIDERS_MODULE + ".cache.Cache.set") as mock_set_cache,
+            patch(TASK_MODULE + ".logger.info") as mock_logger,
         ):
             mock_response = Mock()
             mock_response.json.return_value = {"openapi": "3.0.0"}
@@ -325,9 +330,9 @@ class TestHelperGetOpenAPISpecsJson(BaseTestCase):
 
         with (
             patch(
-                "esistatus.providers.cache.Cache.get", return_value={"openapi": "3.0.0"}
+                PROVIDERS_MODULE + ".cache.Cache.get", return_value={"openapi": "3.0.0"}
             ),
-            patch("esistatus.tasks.logger.debug") as mock_logger,
+            patch(TASK_MODULE + ".logger.debug") as mock_logger,
         ):
             result = _get_openapi_specs_json("2023-10-01")
 
@@ -345,12 +350,12 @@ class TestHelperGetOpenAPISpecsJson(BaseTestCase):
         """
 
         with (
-            patch("esistatus.providers.cache.Cache.get", return_value=None),
+            patch(PROVIDERS_MODULE + ".cache.Cache.get", return_value=None),
             patch(
-                "esistatus.tasks.requests.get",
+                TASK_MODULE + ".requests.get",
                 side_effect=requests.exceptions.RequestException("Request failed"),
             ),
-            patch("esistatus.tasks.logger.error") as mock_logger,
+            patch(TASK_MODULE + ".logger.error") as mock_logger,
         ):
             result = _get_openapi_specs_json("2023-10-01")
 
@@ -368,9 +373,9 @@ class TestHelperGetOpenAPISpecsJson(BaseTestCase):
         """
 
         with (
-            patch("esistatus.providers.cache.Cache.get", return_value=None),
-            patch("esistatus.tasks.requests.get") as mock_get,
-            patch("esistatus.tasks.logger.error") as mock_logger,
+            patch(PROVIDERS_MODULE + ".cache.Cache.get", return_value=None),
+            patch(TASK_MODULE + ".requests.get") as mock_get,
+            patch(TASK_MODULE + ".logger.error") as mock_logger,
         ):
             mock_response = Mock()
             mock_response.json.side_effect = json.JSONDecodeError(
@@ -632,6 +637,24 @@ class TestHelperEsiEndpointStatusFromJson(BaseTestCase):
         self.assertEqual(result["esi_status"]["OK"]["percentage"], "0.00%")
         self.assertEqual(result["esi_status"]["Down"]["percentage"], "0.00%")
 
+    def test_default_endpoint_status_has_zero_counts(self):
+        """
+        Test that the default endpoint status has zero counts for all statuses.
+
+        :return:
+        """
+
+        result = _get_esi_endpoint_status_defaults()
+
+        self.assertEqual(
+            set(result),
+            {"Unknown", "OK", "Degraded", "Down", "Recovering"},
+        )
+        for status_data in result.values():
+            self.assertEqual(status_data["count"], 0)
+            self.assertEqual(status_data["endpoints"], {})
+            self.assertEqual(status_data["percentage"], "0.00%")
+
     def test_skips_endpoints_without_valid_list_tags(self):
         """
         Test that endpoints are skipped when tags are missing, empty, or not a list.
@@ -757,34 +780,34 @@ class TestUpdateESIStatus(BaseTestCase):
 
         with (
             mock.patch(
-                "esistatus.tasks._get_latest_compatibility_date",
+                TASK_MODULE + "._get_latest_compatibility_date",
                 return_value="2023-10-01",
             ),
             mock.patch(
-                "esistatus.tasks._get_esi_status_json",
+                TASK_MODULE + "._get_esi_status_json",
                 return_value={
                     "routes": [{"method": "GET", "path": "/alliances", "status": "OK"}]
                 },
             ),
             mock.patch(
-                "esistatus.tasks._get_openapi_specs_json",
+                TASK_MODULE + "._get_openapi_specs_json",
                 return_value={
                     "paths": {"/alliances": {"get": {"tags": ["alliances"]}}}
                 },
             ),
             mock.patch(
-                "esistatus.tasks._esi_endpoint_status_from_json",
+                TASK_MODULE + "._esi_endpoint_status_from_json",
                 return_value={"esi_status": {"OK": {"count": 1}}, "total_endpoints": 1},
             ) as mock_converter,
             mock.patch(
-                "esistatus.tasks._get_esi_name_for_compatibility_date",
+                TASK_MODULE + "._get_esi_name_for_compatibility_date",
                 return_value="EVE Swagger Interface",
             ),
-            mock.patch("esistatus.tasks.EsiStatus") as mock_model,
+            mock.patch(TASK_MODULE + ".EsiStatus") as mock_model,
             mock.patch(
-                "esistatus.tasks.retain_esi_status_history.delay"
+                TASK_MODULE + ".retain_esi_status_history.delay"
             ) as mock_retain_delay,
-            mock.patch("esistatus.tasks.logger.info") as mock_info,
+            mock.patch(TASK_MODULE + ".logger.info") as mock_info,
         ):
             update_esi_status()
 
@@ -810,9 +833,9 @@ class TestUpdateESIStatus(BaseTestCase):
 
         with (
             mock.patch(
-                "esistatus.tasks._get_latest_compatibility_date", return_value=None
+                TASK_MODULE + "._get_latest_compatibility_date", return_value=None
             ),
-            mock.patch("esistatus.tasks.logger.error") as mock_error,
+            mock.patch(TASK_MODULE + ".logger.error") as mock_error,
         ):
             update_esi_status()
 
@@ -830,36 +853,58 @@ class TestUpdateESIStatus(BaseTestCase):
         # case: esi_status is None
         with (
             mock.patch(
-                "esistatus.tasks._get_latest_compatibility_date",
+                TASK_MODULE + "._get_latest_compatibility_date",
                 return_value="2023-10-01",
             ),
-            mock.patch("esistatus.tasks._get_esi_status_json", return_value=None),
+            mock.patch(TASK_MODULE + "._get_esi_status_json", return_value=None),
             mock.patch(
-                "esistatus.tasks._get_openapi_specs_json", return_value={"paths": {}}
+                TASK_MODULE + "._get_openapi_specs_json", return_value={"paths": {}}
             ),
-            mock.patch("esistatus.tasks.logger.error") as mock_error,
+            mock.patch(TASK_MODULE + ".logger.error") as mock_error,
+            mock.patch(TASK_MODULE + ".EsiStatus") as mock_model,
+            mock.patch(
+                TASK_MODULE + ".retain_esi_status_history.delay"
+            ) as mock_retain_delay,
         ):
             update_esi_status()
             mock_error.assert_called_once_with(
                 "Failed to retrieve ESI status or OpenAPI specs."
             )
+            mock_model.assert_called_once_with(
+                compatibility_date="2023-10-01",
+                status_data=_get_esi_endpoint_status_defaults(),
+                total_endpoints=0,
+                esi_name=None,
+            )
+            mock_retain_delay.assert_called_once()
 
         # case: openapi specs is None
         with (
             mock.patch(
-                "esistatus.tasks._get_latest_compatibility_date",
+                TASK_MODULE + "._get_latest_compatibility_date",
                 return_value="2023-10-01",
             ),
             mock.patch(
-                "esistatus.tasks._get_esi_status_json", return_value={"routes": []}
+                TASK_MODULE + "._get_esi_status_json", return_value={"routes": []}
             ),
-            mock.patch("esistatus.tasks._get_openapi_specs_json", return_value=None),
-            mock.patch("esistatus.tasks.logger.error") as mock_error2,
+            mock.patch(TASK_MODULE + "._get_openapi_specs_json", return_value=None),
+            mock.patch(TASK_MODULE + ".logger.error") as mock_error2,
+            mock.patch(TASK_MODULE + ".EsiStatus") as mock_model,
+            mock.patch(
+                TASK_MODULE + ".retain_esi_status_history.delay"
+            ) as mock_retain_delay,
         ):
             update_esi_status()
             mock_error2.assert_called_once_with(
                 "Failed to retrieve ESI status or OpenAPI specs."
             )
+            mock_model.assert_called_once_with(
+                compatibility_date="2023-10-01",
+                status_data=_get_esi_endpoint_status_defaults(),
+                total_endpoints=0,
+                esi_name=None,
+            )
+            mock_retain_delay.assert_called_once()
 
     def test_skips_database_update_when_no_tags_in_enriched_status(self):
         """
@@ -872,30 +917,140 @@ class TestUpdateESIStatus(BaseTestCase):
 
         with (
             mock.patch(
-                "esistatus.tasks._get_latest_compatibility_date",
+                TASK_MODULE + "._get_latest_compatibility_date",
                 return_value="2023-10-01",
             ),
             mock.patch(
-                "esistatus.tasks._get_esi_status_json",
+                TASK_MODULE + "._get_esi_status_json",
                 return_value={"routes": [{"path": "/path1", "method": "GET"}]},
             ),
             mock.patch(
-                "esistatus.tasks._get_openapi_specs_json", return_value={"paths": {}}
+                TASK_MODULE + "._get_openapi_specs_json", return_value={"paths": {}}
             ),
             mock.patch(
-                "esistatus.tasks._enrich_status_json",
+                TASK_MODULE + "._enrich_status_json",
                 return_value=enriched_status_no_tags,
             ),
-            mock.patch("esistatus.tasks.logger.debug") as mock_debug,
-            mock.patch("esistatus.tasks.EsiStatus") as mock_model,
+            mock.patch(TASK_MODULE + ".logger.debug") as mock_debug,
+            mock.patch(TASK_MODULE + ".EsiStatus") as mock_model,
+            mock.patch(TASK_MODULE + ".retain_esi_status_history.delay"),
         ):
             update_esi_status()
 
-            # ensure we logged the skip and did not attempt to save a model
+            # ensure we logged the skip and saved a zero-count status snapshot
             mock_debug.assert_any_call(
                 "Enriched ESI status has no tags. Skipping database update."
             )
-            mock_model.assert_not_called()
+            mock_model.assert_called_once_with(
+                compatibility_date="2023-10-01",
+                status_data=_get_esi_endpoint_status_defaults(),
+                total_endpoints=0,
+                esi_name=None,
+            )
+            mock_model.return_value.save.assert_called_once()
+
+
+class TestSaveEsiStatus(BaseTestCase):
+    """
+    Test the _save_esi_status function.
+    """
+
+    def test_saves_processed_status_snapshot_with_name(self):
+        """
+        Test that the _save_esi_status function saves a processed status snapshot with a name.
+
+        :return:
+        """
+
+        status_data = {
+            "total_endpoints": 2,
+            "esi_status": {"OK": {"count": 2, "percentage": "100.00%"}},
+        }
+
+        with (
+            mock.patch(TASK_MODULE + ".EsiStatus") as mock_model,
+            mock.patch(TASK_MODULE + ".retain_esi_status_history.delay") as mock_retain,
+        ):
+            _save_esi_status(
+                compatibility_date="2026-12-23",
+                esi_status_data=status_data,
+                esi_name="EVE Swagger Interface",
+            )
+
+        mock_model.assert_called_once_with(
+            compatibility_date="2026-12-23",
+            status_data={"OK": {"count": 2, "percentage": "100.00%"}},
+            total_endpoints=2,
+            esi_name="EVE Swagger Interface",
+        )
+        mock_model.return_value.save.assert_called_once()
+        mock_retain.assert_called_once()
+
+    def test_saves_default_snapshot_when_status_data_is_none(self):
+        """
+        Test that the _save_esi_status function saves a default snapshot when status data is None.
+
+        :return:
+        """
+
+        with (
+            mock.patch(TASK_MODULE + ".EsiStatus") as mock_model,
+            mock.patch(TASK_MODULE + ".retain_esi_status_history.delay") as mock_retain,
+        ):
+            _save_esi_status(compatibility_date="2026-12-23")
+
+        mock_model.assert_called_once_with(
+            compatibility_date="2026-12-23",
+            status_data=_get_esi_endpoint_status_defaults(),
+            total_endpoints=0,
+            esi_name=None,
+        )
+        mock_model.return_value.save.assert_called_once()
+        mock_retain.assert_called_once()
+
+    def test_uses_empty_values_for_missing_status_data_fields(self):
+        """
+        Test that the _save_esi_status function uses empty values for missing status data fields.
+
+        :return:
+        """
+
+        with (
+            mock.patch(TASK_MODULE + ".EsiStatus") as mock_model,
+            mock.patch(TASK_MODULE + ".retain_esi_status_history.delay") as mock_retain,
+        ):
+            _save_esi_status(
+                compatibility_date="2026-12-23",
+                esi_status_data={},
+                esi_name="Unnamed ESI",
+            )
+
+        mock_model.assert_called_once_with(
+            compatibility_date="2026-12-23",
+            status_data={},
+            total_endpoints=0,
+            esi_name="Unnamed ESI",
+        )
+        mock_model.return_value.save.assert_called_once()
+        mock_retain.assert_called_once()
+
+    def test_does_not_start_retention_when_snapshot_save_fails(self):
+        """
+        Test that the _save_esi_status function does not start retention when snapshot save fails.
+
+        :return:
+        """
+
+        with (
+            mock.patch(TASK_MODULE + ".EsiStatus") as mock_model,
+            mock.patch(TASK_MODULE + ".retain_esi_status_history.delay") as mock_retain,
+        ):
+            mock_model.return_value.save.side_effect = RuntimeError("save failed")
+
+            with self.assertRaisesRegex(RuntimeError, "save failed"):
+                _save_esi_status(compatibility_date="2026-12-23")
+
+        mock_retain.assert_not_called()
 
 
 class TestGetEsiNamesJson(BaseTestCase):
@@ -915,9 +1070,9 @@ class TestGetEsiNamesJson(BaseTestCase):
 
         with (
             mock.patch(
-                "esistatus.tasks.Cache.get", return_value=cached_value
+                TASK_MODULE + ".Cache.get", return_value=cached_value
             ) as mock_cache_get,
-            mock.patch("esistatus.tasks.requests.get") as mock_requests_get,
+            mock.patch(TASK_MODULE + ".requests.get") as mock_requests_get,
         ):
 
             result = _get_esi_names_json("2026-07-14")
@@ -935,9 +1090,9 @@ class TestGetEsiNamesJson(BaseTestCase):
         """
 
         with (
-            mock.patch("esistatus.tasks.Cache.get", return_value=False),
+            mock.patch(TASK_MODULE + ".Cache.get", return_value=False),
             mock.patch(
-                "esistatus.tasks.requests.get",
+                TASK_MODULE + ".requests.get",
                 side_effect=requests.exceptions.RequestException("boom"),
             ),
         ):
@@ -959,8 +1114,8 @@ class TestGetEsiNamesJson(BaseTestCase):
         mock_resp.json.side_effect = json.JSONDecodeError("msg", "doc", 0)
 
         with (
-            mock.patch("esistatus.tasks.Cache.get", return_value=False),
-            mock.patch("esistatus.tasks.requests.get", return_value=mock_resp),
+            mock.patch(TASK_MODULE + ".Cache.get", return_value=False),
+            mock.patch(TASK_MODULE + ".requests.get", return_value=mock_resp),
         ):
 
             result = _get_esi_names_json("2026-07-14")
@@ -981,11 +1136,11 @@ class TestGetEsiNamesJson(BaseTestCase):
         mock_resp.json.return_value = response_json
 
         with (
-            mock.patch("esistatus.tasks.Cache.get", return_value=False),
+            mock.patch(TASK_MODULE + ".Cache.get", return_value=False),
             mock.patch(
-                "esistatus.tasks.requests.get", return_value=mock_resp
+                TASK_MODULE + ".requests.get", return_value=mock_resp
             ) as mock_get,
-            mock.patch("esistatus.tasks.Cache.set") as mock_cache_set,
+            mock.patch(TASK_MODULE + ".Cache.set") as mock_cache_set,
         ):
 
             result = _get_esi_names_json("2026-07-14")
@@ -1014,7 +1169,7 @@ class TestGetEsiNameForCompatibilityDate(BaseTestCase):
         ]
 
         with mock.patch(
-            "esistatus.tasks._get_esi_names_json", return_value={"history": history}
+            TASK_MODULE + "._get_esi_names_json", return_value={"history": history}
         ):
             result = _get_esi_name_for_compatibility_date("2026-07-14")
 
@@ -1034,7 +1189,7 @@ class TestGetEsiNameForCompatibilityDate(BaseTestCase):
         ]
 
         with mock.patch(
-            "esistatus.tasks._get_esi_names_json", return_value={"history": history}
+            TASK_MODULE + "._get_esi_names_json", return_value={"history": history}
         ):
             result = _get_esi_name_for_compatibility_date("2026-07-15")
 
@@ -1053,7 +1208,7 @@ class TestGetEsiNameForCompatibilityDate(BaseTestCase):
         ]
 
         with mock.patch(
-            "esistatus.tasks._get_esi_names_json", return_value={"history": history}
+            TASK_MODULE + "._get_esi_names_json", return_value={"history": history}
         ):
             result = _get_esi_name_for_compatibility_date("2025-06-01")
 
@@ -1067,7 +1222,7 @@ class TestGetEsiNameForCompatibilityDate(BaseTestCase):
         :rtype:
         """
 
-        with mock.patch("esistatus.tasks._get_esi_names_json", return_value=None):
+        with mock.patch(TASK_MODULE + "._get_esi_names_json", return_value=None):
             result = _get_esi_name_for_compatibility_date("2026-07-15")
 
             self.assertIsNone(result)
@@ -1086,7 +1241,7 @@ class TestGetEsiNameForCompatibilityDate(BaseTestCase):
         ]
 
         with mock.patch(
-            "esistatus.tasks._get_esi_names_json", return_value={"history": history}
+            TASK_MODULE + "._get_esi_names_json", return_value={"history": history}
         ):
             result = _get_esi_name_for_compatibility_date("2026-07-01")
 
@@ -1105,7 +1260,7 @@ class TestGetEsiNameForCompatibilityDate(BaseTestCase):
         ]
 
         with mock.patch(
-            "esistatus.tasks._get_esi_names_json", return_value={"history": history}
+            TASK_MODULE + "._get_esi_names_json", return_value={"history": history}
         ):
             result = _get_esi_name_for_compatibility_date("July 1 2026")
 
@@ -1125,7 +1280,7 @@ class TestGetEsiNameForCompatibilityDate(BaseTestCase):
         ]
 
         with mock.patch(
-            "esistatus.tasks._get_esi_names_json", return_value={"history": history}
+            TASK_MODULE + "._get_esi_names_json", return_value={"history": history}
         ):
             result = _get_esi_name_for_compatibility_date("2026-07-01")
 
@@ -1145,8 +1300,8 @@ class TestRetainEsiStatusHistory(BaseTestCase):
         """
 
         with (
-            mock.patch("esistatus.tasks.EsiStatus.objects") as mock_qs,
-            mock.patch("esistatus.tasks.logger.debug") as mock_debug,
+            mock.patch(TASK_MODULE + ".EsiStatus.objects") as mock_qs,
+            mock.patch(TASK_MODULE + ".logger.debug") as mock_debug,
         ):
             # Simulate no rows older than cutoff
             mock_qs.filter.return_value.count.return_value = 0
@@ -1165,9 +1320,9 @@ class TestRetainEsiStatusHistory(BaseTestCase):
         """
 
         with (
-            mock.patch("esistatus.tasks.EsiStatus.objects") as mock_qs,
-            mock.patch("esistatus.tasks.transaction.atomic") as mock_atomic,
-            mock.patch("esistatus.tasks.logger.debug") as mock_debug,
+            mock.patch(TASK_MODULE + ".EsiStatus.objects") as mock_qs,
+            mock.patch(TASK_MODULE + ".transaction.atomic") as mock_atomic,
+            mock.patch(TASK_MODULE + ".logger.debug") as mock_debug,
         ):
             # Simulate there are 2 rows to delete
             mock_qs.filter.return_value.count.return_value = 2
@@ -1197,7 +1352,7 @@ class TestRetainEsiStatusHistory(BaseTestCase):
         :return:
         """
 
-        with mock.patch("esistatus.tasks.EsiStatus.objects") as mock_qs:
+        with mock.patch(TASK_MODULE + ".EsiStatus.objects") as mock_qs:
             # There are rows to delete according to count(), but values_list() returns empty
             mock_qs.filter.return_value.count.return_value = 2
             mock_qs.filter.return_value.order_by.return_value.values_list.return_value = (
@@ -1217,7 +1372,7 @@ class TestRetainEsiStatusHistory(BaseTestCase):
         :return:
         """
 
-        with mock.patch("esistatus.tasks.EsiStatus.objects") as mock_qs:
+        with mock.patch(TASK_MODULE + ".EsiStatus.objects") as mock_qs:
             # Simulate 3 rows older than cutoff and a batch_size of 2 so two iterations occur
             mock_qs.filter.return_value.count.return_value = 3
 
