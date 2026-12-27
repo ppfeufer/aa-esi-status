@@ -31,6 +31,24 @@ logger = AppLogger(my_logger=get_extension_logger(__name__))
 request_headers = {"User-Agent": __user_agent__}
 
 
+def _get_esi_endpoint_status_defaults() -> dict[Any, Any]:
+    """
+    Get the default ESI endpoint status data structure.
+    This structure is used to initialize the ESI status data when no data is available.
+
+    :return: The default endpoint status data
+    :rtype: dict
+    """
+
+    return {
+        "OK": {"count": 0, "endpoints": {}, "percentage": "0.00%"},
+        "Degraded": {"count": 0, "endpoints": {}, "percentage": "0.00%"},
+        "Down": {"count": 0, "endpoints": {}, "percentage": "0.00%"},
+        "Recovering": {"count": 0, "endpoints": {}, "percentage": "0.00%"},
+        "Unknown": {"count": 0, "endpoints": {}, "percentage": "0.00%"},
+    }
+
+
 def _get_latest_compatibility_date() -> str | None:
     """
     Retrieve the latest ESI compatibility date.
@@ -358,13 +376,7 @@ def _esi_endpoint_status_from_json(esi_endpoint_json: list) -> dict:
     :rtype: dict
     """
 
-    esi_endpoint_status: dict[Any, Any] = {
-        "Unknown": {"endpoints": {}, "count": 0, "percentage": "0.00%"},
-        "OK": {"endpoints": {}, "count": 0, "percentage": "0.00%"},
-        "Degraded": {"endpoints": {}, "count": 0, "percentage": "0.00%"},
-        "Down": {"endpoints": {}, "count": 0, "percentage": "0.00%"},
-        "Recovering": {"endpoints": {}, "count": 0, "percentage": "0.00%"},
-    }
+    esi_endpoint_status: dict[Any, Any] = _get_esi_endpoint_status_defaults()
 
     for esi_endpoint in esi_endpoint_json:
         status = esi_endpoint["status"]
@@ -402,6 +414,40 @@ def _esi_endpoint_status_from_json(esi_endpoint_json: list) -> dict:
     return {"total_endpoints": endpoints_total, "esi_status": esi_endpoint_status}
 
 
+def _save_esi_status(
+    compatibility_date: str,
+    esi_status_data: dict[Any, Any] | None = None,
+    esi_name: str | None = None,
+) -> None:
+    """
+    Save an ESI status snapshot, using the default status data when none is provided.
+
+    :param compatibility_date: The ESI compatibility date
+    :type compatibility_date: str
+    :param esi_status_data: The processed ESI status data
+    :type esi_status_data: dict | None
+    :param esi_name: The name of the ESI compatibility date
+    :type esi_name: str | None
+    :return: None
+    :rtype: None
+    """
+
+    if esi_status_data is None:
+        esi_status_data = {
+            "total_endpoints": 0,
+            "esi_status": _get_esi_endpoint_status_defaults(),
+        }
+
+    EsiStatus(
+        compatibility_date=compatibility_date,
+        status_data=esi_status_data.get("esi_status", {}),
+        total_endpoints=esi_status_data.get("total_endpoints", 0),
+        esi_name=esi_name,
+    ).save()
+
+    retain_esi_status_history.delay()
+
+
 @shared_task()
 def update_esi_status():
     """
@@ -425,12 +471,20 @@ def update_esi_status():
     if esi_status is None or openapi_specs is None:
         logger.error("Failed to retrieve ESI status or OpenAPI specs.")
 
+        _save_esi_status(
+            compatibility_date=latest_compatibility_date,
+        )
+
         return
 
     enriched_status = _enrich_status_json(status=esi_status, openapi=openapi_specs)
 
     if not any(route.get("tags") for route in enriched_status):
         logger.debug("Enriched ESI status has no tags. Skipping database update.")
+
+        _save_esi_status(
+            compatibility_date=latest_compatibility_date,
+        )
 
         return
 
@@ -439,14 +493,11 @@ def update_esi_status():
         compatibility_date=latest_compatibility_date
     )
 
-    EsiStatus(
+    _save_esi_status(
         compatibility_date=latest_compatibility_date,
-        status_data=esi_status_data.get("esi_status", {}),
-        total_endpoints=esi_status_data.get("total_endpoints", 0),
+        esi_status_data=esi_status_data,
         esi_name=esi_name,
-    ).save()
-
-    retain_esi_status_history.delay()
+    )
 
     logger.info(
         f"ESI status updated in database for compatibility date: {latest_compatibility_date}."

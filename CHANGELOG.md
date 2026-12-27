@@ -37,6 +37,11 @@ Section Order:
 
 <!-- Your changes go here -->
 
+### Fixed
+
+- ESI status updates now persist a zero-status snapshot when status or OpenAPI data
+  cannot be retrieved, for example when ESI is down or unreachable
+
 ## [4.4.0] - 2026-12-07
 
 ### Removed
