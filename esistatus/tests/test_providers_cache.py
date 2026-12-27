@@ -2,12 +2,14 @@
 import datetime
 from unittest import mock
 
+# Alliance Auth
+from allianceauth.utils.testing import NoSocketsTestCase
+
 # AA ESI Status
 from esistatus.providers.cache import Cache
-from esistatus.tests import BaseTestCase
 
 
-class TestCacheClassInit(BaseTestCase):
+class TestCacheClassInit(NoSocketsTestCase):
     """
     Test the Cache class initialization.
     """
@@ -81,7 +83,7 @@ class TestCacheClassInit(BaseTestCase):
             Cache()
 
 
-class TestCacheGet(BaseTestCase):
+class TestCacheGet(NoSocketsTestCase):
     """
     Test the Cache.get function.
     """
@@ -124,7 +126,7 @@ class TestCacheGet(BaseTestCase):
             self.assertFalse(result)
 
 
-class TestCacheSet(BaseTestCase):
+class TestCacheSet(NoSocketsTestCase):
     """
     Test the Cache.set function.
     """
@@ -175,7 +177,7 @@ class TestCacheSet(BaseTestCase):
             Cache(subkey="   ")
 
 
-class TestCacheHelperGetCacheKey(BaseTestCase):
+class TestCacheHelperGetCacheKey(NoSocketsTestCase):
     """
     Test the Cache._get_cache_key function.
     """
@@ -216,7 +218,7 @@ class TestCacheHelperGetCacheKey(BaseTestCase):
             Cache(subkey="   ")._get_cache_key()
 
 
-class TestCacheHelperGetMaxCacheTime(BaseTestCase):
+class TestCacheHelperGetMaxCacheTime(NoSocketsTestCase):
     """
     Test the Cache._get_max_cache_time function.
     """

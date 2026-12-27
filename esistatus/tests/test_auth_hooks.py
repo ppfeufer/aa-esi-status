@@ -8,17 +8,19 @@ from http import HTTPStatus
 # Django
 from django.urls import reverse
 
+# Alliance Auth
+from allianceauth.utils.testing import NoSocketsTestCase
+
 # AA ESI Status
 from esistatus.auth_hooks import (
     AaEsiStatusDashboardHook,
     register_esi_status_dashboard_hook,
 )
-from esistatus.tests import BaseTestCase
 from esistatus.tests.utils import create_fake_user, random_id
 from esistatus.views import dashboard_widget
 
 
-class TestHooks(BaseTestCase):
+class TestHooks(NoSocketsTestCase):
     """
     Test the app hook into allianceauth
     """

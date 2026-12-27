@@ -26,7 +26,7 @@ from esistatus.models import EsiStatus
 from esistatus.providers.applogger import AppLogger
 from esistatus.providers.cache import Cache
 
-logger = AppLogger(my_logger=get_extension_logger(__name__))
+logger = AppLogger(my_logger=get_extension_logger(name=__name__))
 
 request_headers = {"User-Agent": __user_agent__}
 
@@ -64,7 +64,7 @@ def _get_latest_compatibility_date() -> str | None:
     cached = Cache(subkey=cache_subkey).get()
 
     if cached:
-        logger.debug(f"Using cached ESI compatibility date: {cached}")
+        logger.debug("Using cached ESI compatibility date: %s", cached)
 
         return cached
 
@@ -74,7 +74,7 @@ def _get_latest_compatibility_date() -> str | None:
 
         dates = response.json().get("compatibility_dates", [])
 
-        logger.debug(f"ESI compatibility dates response: {dates}")
+        logger.debug("ESI compatibility dates response: %s", dates)
 
         valid_dates = []
 
@@ -85,7 +85,7 @@ def _get_latest_compatibility_date() -> str | None:
             try:
                 valid_dates.append(datetime.datetime.strptime(d, "%Y-%m-%d").date())
             except ValueError:
-                logger.debug(f"Skipping invalid compatibility date: {d}")
+                logger.debug("Skipping invalid compatibility date: %s", d)
 
                 continue
 
@@ -96,13 +96,13 @@ def _get_latest_compatibility_date() -> str | None:
 
         latest = max(valid_dates).isoformat()
 
-        logger.debug(f"Latest ESI compatibility date: {latest}")
+        logger.debug("Latest ESI compatibility date: %s", latest)
 
         Cache(subkey=cache_subkey).set(value=latest)
 
         return latest
     except (requests.exceptions.RequestException, json.JSONDecodeError) as exc:
-        logger.debug(f"Error retrieving ESI compatibility dates: {exc}")
+        logger.debug("Error retrieving ESI compatibility dates: %s", exc)
 
         return None
 
@@ -127,7 +127,8 @@ def _get_esi_status_json(compatibility_date: str) -> dict | None:
         esi_status = response.json()
 
         logger.info(
-            f"ESI status fetched successfully for for compatibility date: {compatibility_date}."
+            "ESI status fetched successfully for compatibility date: %s.",
+            compatibility_date,
         )
 
         return esi_status
@@ -137,7 +138,7 @@ def _get_esi_status_json(compatibility_date: str) -> dict | None:
             f"{resp.status_code} - {resp.reason}" if resp is not None else str(exc)
         )
 
-        logger.error(f"Unable to update ESI status. Error: {error_str}")
+        logger.error("Unable to update ESI status. Error: %s", error_str)
 
         return None
     except json.JSONDecodeError:
@@ -161,7 +162,8 @@ def _get_openapi_specs_json(compatibility_date: str) -> dict | None:
 
     if cached:
         logger.debug(
-            msg=f"Using cached ESI OpenAPI specs for compatibility date: {compatibility_date}."
+            "Using cached ESI OpenAPI specs for compatibility date: %s.",
+            compatibility_date,
         )
 
         return cached
@@ -176,7 +178,8 @@ def _get_openapi_specs_json(compatibility_date: str) -> dict | None:
         openapi_specs = response.json()
 
         logger.info(
-            f"ESI OpenAPI specs fetched successfully for compatibility date: {compatibility_date}."
+            "ESI OpenAPI specs fetched successfully for compatibility date: %s.",
+            compatibility_date,
         )
 
         Cache(subkey=cacke_subkey).set(value=openapi_specs)
@@ -188,7 +191,7 @@ def _get_openapi_specs_json(compatibility_date: str) -> dict | None:
             f"{resp.status_code} - {resp.reason}" if resp is not None else str(exc)
         )
 
-        logger.error(f"Unable to fetch ESI OpenAPI specs. Error: {error_str}")
+        logger.error("Unable to fetch ESI OpenAPI specs. Error: %s", error_str)
 
         return None
     except json.JSONDecodeError:
@@ -213,7 +216,8 @@ def _get_esi_names_json(compatibility_date: str):
 
     if cached:
         logger.debug(
-            msg=f"Using cached ESI names for compatibility date: {compatibility_date}."
+            "Using cached ESI names for compatibility date: %s.",
+            compatibility_date,
         )
 
         return cached
@@ -226,7 +230,8 @@ def _get_esi_names_json(compatibility_date: str):
         esi_names = response.json()
 
         logger.info(
-            f"ESI names fetched successfully for compatibility date: {compatibility_date}."
+            "ESI names fetched successfully for compatibility date: %s.",
+            compatibility_date,
         )
 
         Cache(subkey=cacke_subkey).set(value=esi_names)
@@ -238,7 +243,7 @@ def _get_esi_names_json(compatibility_date: str):
             f"{resp.status_code} - {resp.reason}" if resp is not None else str(exc)
         )
 
-        logger.error(f"Unable to fetch ESI names. Error: {error_str}")
+        logger.error("Unable to fetch ESI names. Error: %s", error_str)
 
         return None
     except json.JSONDecodeError:
@@ -257,17 +262,23 @@ def _get_esi_name_for_compatibility_date(compatibility_date: str):
     :rtype:
     """
 
-    logger.debug(f"Getting ESI Name for compatibility date: {compatibility_date}")
+    logger.debug(
+        "Getting ESI Name for compatibility date: %s",
+        compatibility_date,
+    )
 
     esi_names = _get_esi_names_json(compatibility_date=compatibility_date)
 
     # Return early
     if not esi_names:
-        logger.debug(f"No ESI Names found for compatibility date: {compatibility_date}")
+        logger.debug(
+            "No ESI Names found for compatibility date: %s",
+            compatibility_date,
+        )
 
         return None
 
-    logger.debug(f"ESI Names found: {esi_names.get('history')}")
+    logger.debug("ESI Names found: %s", esi_names.get("history"))
 
     # Parse compatibility_date
     try:
@@ -275,7 +286,10 @@ def _get_esi_name_for_compatibility_date(compatibility_date: str):
             compatibility_date, "%Y-%m-%d"
         ).date()
     except Exception:  # pylint: disable=broad-exception-caught
-        logger.debug(f"Invalid compatibility_date format: {compatibility_date}")
+        logger.debug(
+            "Invalid compatibility_date format: %s",
+            compatibility_date,
+        )
 
         return None
 
@@ -294,7 +308,7 @@ def _get_esi_name_for_compatibility_date(compatibility_date: str):
                 entry_date_str, "%Y-%m-%d"
             ).date()
         except ValueError:
-            logger.debug(f"Skipping invalid entry date: {entry_date_str}")
+            logger.debug("Skipping invalid entry date: %s", entry_date_str)
 
             continue
 
@@ -308,7 +322,7 @@ def _get_esi_name_for_compatibility_date(compatibility_date: str):
     # if isinstance(esi_name, str):
     #     esi_name = esi_name.replace(" (ESI)", "")
 
-    logger.debug(f"ESI Name: {esi_name}")
+    logger.debug("ESI Name: %s", esi_name)
 
     return esi_name
 
@@ -500,7 +514,8 @@ def update_esi_status():
     )
 
     logger.info(
-        f"ESI status updated in database for compatibility date: {latest_compatibility_date}."
+        "ESI status updated in database for compatibility date: %s.",
+        latest_compatibility_date,
     )
 
 
