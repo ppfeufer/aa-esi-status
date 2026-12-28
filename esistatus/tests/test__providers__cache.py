@@ -9,7 +9,7 @@ from allianceauth.utils.testing import NoSocketsTestCase
 from esistatus.providers.cache import Cache
 
 
-class TestCacheClassInit(NoSocketsTestCase):
+class TestCacheInit(NoSocketsTestCase):
     """
     Test the Cache class initialization.
     """

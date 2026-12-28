@@ -34,11 +34,9 @@ class TestHelperGetLatestCompatibilityDate(NoSocketsTestCase):
     Test the _get_latest_compatibility_date function.
     """
 
-    @classmethod
-    def setUpClass(cls):
-        super().setUpClass()
-
-        cls.compatibility_date_json = {
+    def setUp(self) -> None:
+        super().setUp()
+        self.compatibility_date_json = {
             "compatibility_dates": [
                 "2025-11-06",
                 "2025-09-30",
@@ -47,7 +45,7 @@ class TestHelperGetLatestCompatibilityDate(NoSocketsTestCase):
                 "2020-01-01",
             ]
         }
-        cls.latest_date = "2025-11-06"
+        self.latest_date = "2025-11-06"
 
     def test_retrieves_cached_compatibility_date(self):
         """
