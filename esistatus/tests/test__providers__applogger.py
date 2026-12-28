@@ -13,7 +13,7 @@ from esistatus import __title__
 from esistatus.providers.applogger import AppLogger
 
 
-class TestAppLogger(NoSocketsTestCase):
+class TestAppLoggerProcess(NoSocketsTestCase):
     """
     Test the AppLogger provider.
     """

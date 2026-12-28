@@ -4,19 +4,23 @@ Test the apps' views
 
 # Standard Library
 from datetime import timedelta
+from http import HTTPStatus
 from unittest import mock
 from unittest.mock import MagicMock, patch
 
 # Django
 from django.http import HttpResponse
 from django.test import RequestFactory
+from django.urls import reverse
 from django.utils import timezone
 
 # Alliance Auth
+from allianceauth.tests.auth_utils import AuthUtils
 from allianceauth.utils.testing import NoSocketsTestCase
 
 # AA ESI Status
 from esistatus import models as esistatus_models
+from esistatus.tests import random_id
 from esistatus.views import (
     _render_esi_status,
     ajax_dashboard_widget,
@@ -26,6 +30,65 @@ from esistatus.views import (
 )
 
 MODULE: str = "esistatus.views"
+
+
+class TestIndexAccess(NoSocketsTestCase):
+    def setUp(self) -> None:
+        super().setUp()
+        self.user = AuthUtils.create_user(
+            username="William Riker",
+            disconnect_signals=True,
+        )
+        AuthUtils.add_main_character_2(
+            user=self.user,
+            name="William Riker",
+            character_id=random_id(),
+            corp_id=2001,
+            corp_name="Starfleet Command",
+            corp_ticker="SFC",
+            alliance_id=3001,
+            alliance_name="United Federation of Planets",
+            disconnect_signals=True,
+        )
+
+    def test_has_public_access(self) -> None:
+        response = self.client.get(
+            path=reverse(viewname="esistatus:index"),
+        )
+
+        self.assertEqual(first=response.status_code, second=HTTPStatus.OK)
+
+    def test_logged_in_user_has_access(self) -> None:
+        self.client.force_login(user=self.user)
+
+        response = self.client.get(
+            path=reverse(viewname="esistatus:index"),
+        )
+
+        self.assertEqual(first=response.status_code, second=HTTPStatus.OK)
+        self.assertContains(response=response, text="ESI Status")
+
+    def test_superuser_has_access(self) -> None:
+        self.user.is_superuser = True
+        self.user.save(update_fields=["is_superuser"])
+        self.client.force_login(user=self.user)
+
+        response = self.client.get(
+            path=reverse(viewname="esistatus:index"),
+        )
+
+        self.assertEqual(first=response.status_code, second=HTTPStatus.OK)
+
+    def test_staff_user_has_access(self) -> None:
+        self.user.is_staff = True
+        self.user.save(update_fields=["is_staff"])
+        self.client.force_login(user=self.user)
+
+        response = self.client.get(
+            path=reverse(viewname="esistatus:index"),
+        )
+
+        self.assertEqual(first=response.status_code, second=HTTPStatus.OK)
 
 
 class TestDashboardWidget(NoSocketsTestCase):

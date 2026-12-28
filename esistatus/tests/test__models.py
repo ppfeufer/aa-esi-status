@@ -16,7 +16,7 @@ from allianceauth.utils.testing import NoSocketsTestCase
 from esistatus import models as esistatus_models
 
 
-class EsiStatusModelTestCase(NoSocketsTestCase):
+class TestEsiStatusGetLatestStatusData(NoSocketsTestCase):
     """
     Test cases for the EsiStatus model methods.
     """
@@ -57,7 +57,7 @@ class EsiStatusModelTestCase(NoSocketsTestCase):
         self.assertEqual(latest["esi_name"], "new")
 
 
-class EsiStatusHistoryTestCase(NoSocketsTestCase):
+class TestEsiStatusGetHistory(NoSocketsTestCase):
     """
     Test cases for the get_history method of the EsiStatus model.
     """

@@ -9,6 +9,7 @@ from http import HTTPStatus
 from django.urls import reverse
 
 # Alliance Auth
+from allianceauth.tests.auth_utils import AuthUtils
 from allianceauth.utils.testing import NoSocketsTestCase
 
 # AA ESI Status
@@ -16,28 +17,38 @@ from esistatus.auth_hooks import (
     AaEsiStatusDashboardHook,
     register_esi_status_dashboard_hook,
 )
-from esistatus.tests.utils import create_fake_user, random_id
+from esistatus.tests import random_id
 from esistatus.views import dashboard_widget
 
 
-class TestHooks(NoSocketsTestCase):
+class TestAaEsiStatusDashboardHook(NoSocketsTestCase):
     """
     Test the app hook into allianceauth
     """
 
-    @classmethod
-    def setUpClass(cls) -> None:
+    def setUp(self) -> None:
         """
         Set up groups and users
         """
 
-        super().setUpClass()
-
-        cls.user_1 = create_fake_user(
-            character_id=random_id(), character_name="Peter Parker"
+        super().setUp()
+        self.user_1 = AuthUtils.create_user(
+            username="William Riker",
+            disconnect_signals=True,
+        )
+        AuthUtils.add_main_character_2(
+            user=self.user_1,
+            name="William Riker",
+            character_id=random_id(),
+            corp_id=2001,
+            corp_name="Starfleet Command",
+            corp_ticker="SFC",
+            alliance_id=3001,
+            alliance_name="United Federation of Planets",
+            disconnect_signals=True,
         )
 
-        cls.html_menu = f"""
+        self.html_menu = f"""
             <li class="d-flex flex-wrap m-2 p-2 pt-0 pb-0 mt-0 mb-0 me-0 pe-0">
                 <i class="nav-link fa-solid fa-signal fa-fw align-self-center me-3 active">
                 </i>
@@ -47,7 +58,7 @@ class TestHooks(NoSocketsTestCase):
             </li>
         """
 
-        cls.html_header = """
+        self.html_header = """
             <div class="navbar-brand">
                 <svg class="svg-sprite svg-esi-logo">
                     <use href="#esistatus-esi-logo"></use>
