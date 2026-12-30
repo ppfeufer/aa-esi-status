@@ -17,7 +17,7 @@ from esistatus.auth_hooks import (
     AaEsiStatusDashboardHook,
     register_esi_status_dashboard_hook,
 )
-from esistatus.tests import random_id
+from esistatus.tests.fixtures.randomise import random_id
 from esistatus.views import dashboard_widget
 
 

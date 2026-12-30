@@ -1,3 +1,5 @@
-{% load sri %}
+{% load esistatus static %}
 
-{% sri_static "esistatus/css/esistatus.min.css" %}
+{% with esistatus_css="esistatus/css/esistatus.min.css" %}
+    <link href="{% static esistatus_css %}" rel="stylesheet"{% esistatus_sri esistatus_css %}>
+{% endwith %}
