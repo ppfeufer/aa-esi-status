@@ -1,5 +1,5 @@
-{% load esistatus static %}
+{% load aa_sri static %}
 
 {% with esistatus_endpoint_history_js="esistatus/javascript/esistatus-endpoint-history.min.js" %}
-    <script src="{% static esistatus_endpoint_history_js %}"{% esistatus_sri esistatus_endpoint_history_js %}></script>
+    <script src="{% static esistatus_endpoint_history_js %}"{% aa_sri esistatus_endpoint_history_js %}></script>
 {% endwith %}

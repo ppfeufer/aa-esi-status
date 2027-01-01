@@ -1,5 +1,5 @@
-{% load esistatus static %}
+{% load aa_sri static %}
 
 {% with esistatus_dashboard_widget_js="esistatus/javascript/esistatus-dashboard-widget.min.js" %}
-    <script src="{% static esistatus_dashboard_widget_js %}"{% esistatus_sri esistatus_dashboard_widget_js %}></script>
+    <script src="{% static esistatus_dashboard_widget_js %}"{% aa_sri esistatus_dashboard_widget_js %}></script>
 {% endwith %}
