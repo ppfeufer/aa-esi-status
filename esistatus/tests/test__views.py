@@ -20,7 +20,7 @@ from allianceauth.utils.testing import NoSocketsTestCase
 
 # AA ESI Status
 from esistatus import models as esistatus_models
-from esistatus.tests import random_id
+from esistatus.tests.fixtures.randomise import random_id
 from esistatus.views import (
     _render_esi_status,
     ajax_dashboard_widget,

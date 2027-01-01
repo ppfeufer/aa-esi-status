@@ -1,3 +1,5 @@
-{% load sri %}
+{% load aa_sri static %}
 
-{% sri_static "esistatus/javascript/esistatus-endpoint-history.min.js" %}
+{% with esistatus_endpoint_history_js="esistatus/javascript/esistatus-endpoint-history.min.js" %}
+    <script src="{% static esistatus_endpoint_history_js %}"{% aa_sri esistatus_endpoint_history_js %}></script>
+{% endwith %}

@@ -42,6 +42,10 @@ Section Order:
 - ESI status updates now persist a zero-status snapshot when status or OpenAPI data
   cannot be retrieved, for example when ESI is down or unreachable
 
+### Changed
+
+- Use AA template tag for Django SRI compatibility
+
 ## [4.4.0] - 2026-12-07
 
 ### Removed
